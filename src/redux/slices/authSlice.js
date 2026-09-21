@@ -17,14 +17,23 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action) => {
-      state.user = action.payload
-      state.isAuthenticated = true
+      state.user = action.payload || null
+      state.isAuthenticated = Boolean(state.token)
       state.error = null
-      storage.set(USER_KEY, action.payload)
+      if (action.payload) {
+        storage.set(USER_KEY, action.payload)
+      } else {
+        storage.remove(USER_KEY)
+      }
     },
     setToken: (state, action) => {
       state.token = action.payload
-      storage.set(TOKEN_KEY, action.payload)
+      state.isAuthenticated = Boolean(state.token)
+      if (action.payload) {
+        storage.set(TOKEN_KEY, action.payload)
+      } else {
+        storage.remove(TOKEN_KEY)
+      }
     },
     setLoading: (state, action) => {
       state.loading = action.payload
