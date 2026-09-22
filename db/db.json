@@ -2383,6 +2383,28 @@
       "isActive": true,
       "createdAt": "2026-09-18T08:36:46.361Z",
       "id": 59
+    },
+    {
+      "name": "hp Victus ",
+      "slug": "hp-victus",
+      "brand": "hp",
+      "description": "Intel® Core™ Core 5-210H processor\nWindows 11 Home\n39.6 cm (15.6) diagonal FHD, IPS display\nNVIDIA® GeForce RTX™ 3050",
+      "price": 100000,
+      "categoryId": 1,
+      "category": "Laptops",
+      "stock": 10,
+      "sku": "LAP-005",
+      "images": [
+        "https://www.myg.in/images/thumbnails/600/600/detailed/131/c08192495_56-removebg-preview.png.png",
+        "https://www.myg.in/images/thumbnails/600/600/detailed/131/c08192437_56-removebg-preview.png.png",
+        "https://www.myg.in/images/thumbnails/600/600/detailed/131/D46U3PA-4_T1773024250-removebg-preview.png.png"
+      ],
+      "currency": "INR",
+      "featured": false,
+      "trending": false,
+      "isActive": true,
+      "createdAt": "2026-09-21T07:03:18.856Z",
+      "id": 60
     }
   ],
   "users": [
@@ -2420,6 +2442,15 @@
       "password": "admin123",
       "role": "admin",
       "blocked": false
+    },
+    {
+      "name": "sam1",
+      "email": "sam1@gmail.com",
+      "password": "12345678",
+      "role": "customer",
+      "blocked": false,
+      "createdAt": "2026-09-21T07:07:11.847Z",
+      "id": 105
     }
   ],
   "orders": [
@@ -2882,6 +2913,49 @@
         }
       ],
       "id": 19
+    },
+    {
+      "userId": 105,
+      "orderNumber": "DEV-20260921-224",
+      "items": [
+        {
+          "id": 60,
+          "productId": 60,
+          "name": "hp Victus ",
+          "image": "https://www.myg.in/images/thumbnails/600/600/detailed/131/c08192495_56-removebg-preview.png.png",
+          "price": 100000,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 100000,
+      "shipping": 0,
+      "tax": 10000,
+      "total": 110000,
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "paymentId": null,
+      "orderStatus": "delivered",
+      "status": "processing",
+      "shippingAddress": {
+        "fullName": "sam",
+        "phone": "7907956468",
+        "addressLine1": "tharayil",
+        "addressLine2": "",
+        "city": "edappal",
+        "state": "kerala",
+        "postalCode": "679584",
+        "country": "India"
+      },
+      "date": "2026-09-21T07:09:45.409Z",
+      "createdAt": "2026-09-21T07:09:45.409Z",
+      "timeline": [
+        {
+          "status": "placed",
+          "date": "2026-09-21T07:09:45.409Z",
+          "note": "Order placed"
+        }
+      ],
+      "id": 20
     }
   ],
   "reviews": [

@@ -19,6 +19,7 @@ import {
   getPaymentStatusLabel,
 } from '@/utils/orderDisplay'
 
+
 const getUserName = (user) => user?.name || user?.fullName || user?.username || null
 
 const getCustomerName = (order, userMap) => {
@@ -45,6 +46,7 @@ const AdminOrders = () => {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [page, setPage] = useState(1)
+ const [sortOrder, setSortOrder] = useState('desc')
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -77,22 +79,29 @@ const AdminOrders = () => {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['admin-orders', page, PAGE_SIZE, debouncedSearch],
-    queryFn: () =>
-      orderService.getPage({
-        _page: page,
-        _limit: PAGE_SIZE,
-        _sort: 'createdAt',
-        _order: 'desc',
-        ...(debouncedSearch ? { q: debouncedSearch } : {}),
-      }),
+    queryKey: [
+  'admin-orders',
+  page,
+  PAGE_SIZE,
+  debouncedSearch,
+  sortOrder,
+],
+
+queryFn: () =>
+  orderService.getPage({
+    _page: page,
+    _limit: PAGE_SIZE,
+    _sort: 'createdAt',
+    _order: sortOrder,
+    ...(debouncedSearch ? { q: debouncedSearch } : {}),
+  }),
   })
 
   const orders = data?.items ?? []
   const totalCount = data?.totalCount ?? 0
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
-
-  const { data: userData } = useQuery({
+ 
+ const { data: userData } = useQuery({
     queryKey: ['admin-users'],
     queryFn: userService.getAll,
   })
@@ -185,15 +194,30 @@ const AdminOrders = () => {
             Manage customer orders.
           </p>
         </div>
-        <div className="sm:w-80">
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search orders..."
-            aria-label="Search orders"
-          />
-        </div>
+       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+  <select
+    value={sortOrder}
+    onChange={(e) => {
+      setSortOrder(e.target.value)
+      setPage(1)
+    }}
+    className="h-10 w-full rounded-lg border border-surface-200 bg-white px-3 text-sm text-surface-700 outline-none transition-colors focus:border-surface-400 focus:ring-2 focus:ring-surface-200 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:focus:border-surface-500 dark:focus:ring-surface-800 sm:w-32"
+    aria-label="Sort orders"
+  >
+    <option value="desc">Latest</option>
+    <option value="asc">Oldest</option>
+  </select>
+
+  <div className="w-full sm:w-72">
+    <Input
+      type="search"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      placeholder="Search orders..."
+      aria-label="Search orders"
+    />
+  </div>
+</div>
       </div>
 
       {isLoading && <AdminLoading message="Loading Orders..." />}
