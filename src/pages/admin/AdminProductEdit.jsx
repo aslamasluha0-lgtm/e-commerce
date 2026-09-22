@@ -7,13 +7,7 @@ import ProductForm from '@/components/admin/ProductForm'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb'
 import AdminLoading from '@/components/admin/AdminLoading'
 import AdminError from '@/components/admin/AdminError'
-
-const slugify = (name) =>
-  name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+import slugify from '@/utils/slugify'
 
 const getErrorMessage = (error) =>
   error?.response?.data?.message || 'Failed to update product. Please try again.'
@@ -44,14 +38,8 @@ const AdminProductEdit = () => {
       productService.update(productId, productData),
 
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ['admin-products'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['admin-product', id],
-        }),
-      ])
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-product', id] })
       toast.success('Product updated successfully')
       navigate('/admin/products')
     },

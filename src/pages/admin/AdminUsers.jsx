@@ -26,20 +26,13 @@ const AdminUsers = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim())
+      setPage(1)
     }, 300)
 
     return () => clearTimeout(timer)
   }, [search])
 
   const hasActiveFilters = Boolean(debouncedSearch || statusFilter || roleFilter)
-
-  const filterKey = `${debouncedSearch}::${statusFilter}::${roleFilter}`
-  const [lastFilterKey, setLastFilterKey] = useState('')
-
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey)
-    if (page !== 1) setPage(1)
-  }
 
   const {
     data,
@@ -66,6 +59,7 @@ const AdminUsers = () => {
       }),
   })
 
+
   const { data: roleData } = useQuery({
     queryKey: ['admin-users'],
     queryFn: userService.getAll,
@@ -75,16 +69,14 @@ const AdminUsers = () => {
   const totalCount = data?.totalCount ?? 0
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
 
-  const roles = [...new Set((roleData?.items ?? []).map((u) => u.role).filter(Boolean))].sort()
+  const roles = [...new Set((roleData?.items ?? []).map((user) => user.role).filter(Boolean))].sort()
 
   const updateUserMutation = useMutation({
     mutationFn: ({ user, blocked }) =>
       userService.update(user.id, { blocked }),
 
     onSuccess: async (_updatedUser, variables) => {
-      await queryClient.invalidateQueries({
-        queryKey: ['admin-users'],
-      })
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] })
 
       toast.success(
         variables.blocked
@@ -147,6 +139,13 @@ const AdminUsers = () => {
           updateUserMutation.isPending &&
           String(updateUserMutation.variables?.user?.id) === String(user.id)
 
+        let buttonLabel
+        if (isPending) {
+          buttonLabel = isBlocked ? 'Unblocking...' : 'Blocking...'
+        } else {
+          buttonLabel = isBlocked ? 'Unblock' : 'Block'
+        }
+
         return (
           <button
             type="button"
@@ -167,13 +166,7 @@ const AdminUsers = () => {
             ) : (
               <Ban className="h-3.5 w-3.5" />
             )}
-            {isPending
-              ? isBlocked
-                ? 'Unblocking...'
-                : 'Blocking...'
-              : isBlocked
-                ? 'Unblock'
-                : 'Block'}
+            {buttonLabel}
           </button>
         )
       },
@@ -210,7 +203,10 @@ const AdminUsers = () => {
           </div>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value)
+              setPage(1)
+            }}
             className={selectClass}
             aria-label="Filter by status"
           >
@@ -220,7 +216,10 @@ const AdminUsers = () => {
           </select>
           <select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            onChange={(e) => {
+              setRoleFilter(e.target.value)
+              setPage(1)
+            }}
             className={selectClass}
             aria-label="Filter by role"
           >

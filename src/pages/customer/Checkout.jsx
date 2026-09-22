@@ -10,7 +10,7 @@ import CheckoutSteps from '@/components/checkout/CheckoutSteps'
 import Button from '@/components/common/Button'
 import { useAuth } from '@/hooks/useAuth'
 import toast from 'react-hot-toast'
-import { useOrderQueries } from '@/queries/orderQueries'
+import { useCreateOrder } from '@/queries/orderQueries'
 import { clearBuyNowItem } from '@/redux/slices/checkoutSlice'
 import { clearCart } from '@/redux/slices/cartSlice'
 import { calculateTotals, generateOrderNumber } from '@/utils/checkoutCalculations'
@@ -33,7 +33,6 @@ const Checkout = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { useCreateOrder } = useOrderQueries()
   const createOrder = useCreateOrder()
 
   const { buyNowItem } = useSelector((state) => state.checkout)

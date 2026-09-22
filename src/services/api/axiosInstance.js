@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { env } from '@/config/env'
-import { storage } from '@/utils/storage'
+import { storage, STORAGE_KEYS } from '@/utils/storage'
 
 const axiosInstance = axios.create({
   baseURL: env.API_URL,
@@ -9,9 +9,10 @@ const axiosInstance = axios.create({
   },
 })
 
+// Attach the saved token to every request before it is sent.
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = storage.get('devstore_token')
+    const token = storage.get(STORAGE_KEYS.TOKEN)
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -20,12 +21,13 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
+// If the session has expired, clear it and send the user to the login page.
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      storage.remove('devstore_token')
-      storage.remove('devstore_user')
+      storage.remove(STORAGE_KEYS.TOKEN)
+      storage.remove(STORAGE_KEYS.USER)
       window.location.href = '/login'
     }
     return Promise.reject(error)

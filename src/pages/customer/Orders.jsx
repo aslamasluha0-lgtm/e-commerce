@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { useOrders } from '@/hooks/useOrders'
+import { useOrders } from '@/queries/orderQueries'
 import { useAuth } from '@/hooks/useAuth'
 import OrderCard from '@/components/order/OrderCard'
 import { getOrderStatus } from '@/utils/orderDisplay'

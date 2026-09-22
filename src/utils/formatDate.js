@@ -1,5 +1,10 @@
 export const formatDate = (dateString) => {
-  return new Date(dateString).toLocaleDateString('en-IN', {
+  if (!dateString) return ''
+
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return ''
+
+  return date.toLocaleDateString('en-IN', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

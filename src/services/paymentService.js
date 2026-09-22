@@ -4,9 +4,13 @@ import { toPaisa } from '@/utils/checkoutCalculations'
 const CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 const SCRIPT_TIMEOUT = 15000
 
-const loadRazorpayScript = () =>
-  new Promise((resolve, reject) => {
-    if (window.Razorpay) return resolve()
+// Load the Razorpay checkout script (only once) and resolve when it is ready.
+const loadRazorpayScript = () => {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) {
+      resolve()
+      return
+    }
 
     let script = document.querySelector(`script[src="${CHECKOUT_SRC}"]`)
     if (!script) {
@@ -17,26 +21,32 @@ const loadRazorpayScript = () =>
     }
 
     const timeout = setTimeout(() => {
-      script.removeEventListener('load', onLoad)
-      script.removeEventListener('error', onError)
+      script.removeEventListener('load', handleLoad)
+      script.removeEventListener('error', handleError)
       reject(new Error('Razorpay SDK failed to load. Check your internet connection and reload.'))
     }, SCRIPT_TIMEOUT)
 
-    const onLoad = () => {
+    function handleLoad() {
       clearTimeout(timeout)
-      if (window.Razorpay) resolve()
-      else reject(new Error('Razorpay SDK loaded but is unavailable.'))
+      if (window.Razorpay) {
+        resolve()
+      } else {
+        reject(new Error('Razorpay SDK loaded but is unavailable.'))
+      }
     }
-    const onError = () => {
+
+    function handleError() {
       clearTimeout(timeout)
       reject(new Error('Unable to load Razorpay. Please try again later.'))
     }
 
-    script.addEventListener('load', onLoad)
-    script.addEventListener('error', onError)
+    script.addEventListener('load', handleLoad)
+    script.addEventListener('error', handleError)
   })
+}
 
-
+// Open the Razorpay checkout. The returned promise always resolves
+// with a status so the caller can react without a try/catch.
 export const openRazorpayCheckout = async ({
   amount,
   customerName,
@@ -68,30 +78,31 @@ export const openRazorpayCheckout = async ({
       theme: { color: '#2563eb' },
       handler: (response) => {
         const paymentId = response?.razorpay_payment_id
-        onSuccess?.(response)
+        if (onSuccess) onSuccess(response)
         resolve({ status: 'success', paymentId })
       },
       modal: {
         ondismiss: () => {
-          onCancel?.()
+          if (onCancel) onCancel()
           resolve({ status: 'cancelled' })
         },
       },
     }
 
-    let rzp
+    let razorpay
     try {
-      rzp = new window.Razorpay(options)
+      razorpay = new window.Razorpay(options)
     } catch (error) {
-      onFailure?.(error)
-      return resolve({ status: 'failed' })
+      if (onFailure) onFailure(error)
+      resolve({ status: 'failed' })
+      return
     }
 
-    rzp.on('payment.failed', (response) => {
-      onFailure?.(response)
+    razorpay.on('payment.failed', (response) => {
+      if (onFailure) onFailure(response)
       resolve({ status: 'failed' })
     })
 
-    rzp.open()
+    razorpay.open()
   })
 }

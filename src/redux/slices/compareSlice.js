@@ -10,21 +10,18 @@ const compareSlice = createSlice({
   initialState,
   reducers: {
     addToCompare: (state, action) => {
-      if (state.items.length < state.maxItems) {
-        const exists = state.items.find((item) => item.id === action.payload.id)
-        if (!exists) {
-          state.items.push(action.payload)
-        }
-      }
+      if (state.items.length >= state.maxItems) return
+
+      const alreadyAdded = state.items.find((item) => item.id === action.payload.id)
+      if (alreadyAdded) return
+
+      state.items.push(action.payload)
     },
     removeFromCompare: (state, action) => {
       state.items = state.items.filter((item) => item.id !== action.payload)
     },
-    clearCompare: (state) => {
-      state.items = []
-    },
   },
 })
 
-export const { addToCompare, removeFromCompare, clearCompare } = compareSlice.actions
+export const { addToCompare, removeFromCompare } = compareSlice.actions
 export default compareSlice.reducer

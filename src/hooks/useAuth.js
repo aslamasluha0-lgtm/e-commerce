@@ -1,6 +1,10 @@
 import { useSelector, useDispatch } from 'react-redux'
-import { setUser, setToken, logout as logoutAction, setLoading, setError } from '@/redux/slices/authSlice'
+import { setUser, setToken, setLoading, setError, logout as clearAuthState } from '@/redux/slices/authSlice'
 import { authService } from '@/services/authService'
+
+const getErrorMessage = (error, fallback) => {
+  return error.response?.data?.message || error.message || fallback
+}
 
 export const useAuth = () => {
   const dispatch = useDispatch()
@@ -13,9 +17,9 @@ export const useAuth = () => {
       dispatch(setToken(response.token))
       dispatch(setUser(response.user))
       return response
-    } catch (err) {
-      dispatch(setError(err.response?.data?.message || err.message || 'Login failed'))
-      throw err
+    } catch (error) {
+      dispatch(setError(getErrorMessage(error, 'Login failed')))
+      throw error
     } finally {
       dispatch(setLoading(false))
     }
@@ -28,9 +32,9 @@ export const useAuth = () => {
       dispatch(setToken(response.token))
       dispatch(setUser(response.user))
       return response
-    } catch (err) {
-      dispatch(setError(err.response?.data?.message || err.message || 'Registration failed'))
-      throw err
+    } catch (error) {
+      dispatch(setError(getErrorMessage(error, 'Registration failed')))
+      throw error
     } finally {
       dispatch(setLoading(false))
     }
@@ -38,7 +42,7 @@ export const useAuth = () => {
 
   const logout = () => {
     authService.logout()
-    dispatch(logoutAction())
+    dispatch(clearAuthState())
   }
 
   return {

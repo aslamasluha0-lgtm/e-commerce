@@ -20,18 +20,21 @@ import { formatDate } from '@/utils/formatDate'
 const PAGE_SIZE = 10
 
 const AdminProducts = () => {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
+  const [sortOrder, setSortOrder] = useState('latest')
   const [productToDelete, setProductToDelete] = useState(null)
-const [sortOrder, setSortOrder] = useState('latest')
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
+  
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim())
+      setPage(1)
     }, 300)
 
     return () => clearTimeout(timer)
@@ -42,13 +45,11 @@ const [sortOrder, setSortOrder] = useState('latest')
     queryFn: categoryService.getAll,
   })
 
-  const hasActiveFilters = Boolean(debouncedSearch) || Boolean(selectedCategory)
-
   const params = {
     _page: page,
     _limit: PAGE_SIZE,
     _sort: 'createdAt',
-    _order: sortOrder === 'latest' ? 'desc' : 'asc', 
+    _order: sortOrder === 'latest' ? 'desc' : 'asc',
     ...(debouncedSearch ? { q: debouncedSearch } : {}),
     ...(selectedCategory ? { categoryId: Number(selectedCategory) } : {}),
   }
@@ -58,13 +59,7 @@ const [sortOrder, setSortOrder] = useState('latest')
     queryFn: () => productService.getAll(params),
   })
 
-  const [lastFilterKey, setLastFilterKey] = useState('')
-  const filterKey = `${debouncedSearch}::${selectedCategory}`
-
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey)
-    if (page > 1) setPage(1)
-  }
+  const hasActiveFilters = Boolean(debouncedSearch) || Boolean(selectedCategory)
 
   const prefetchProduct = (id) => {
     queryClient.prefetchQuery({
@@ -77,18 +72,13 @@ const [sortOrder, setSortOrder] = useState('latest')
     mutationFn: (id) => productService.delete(id),
 
     onSuccess: async (_deleted, id) => {
+     
       if (page > 1 && data?.items?.length === 1) {
-        setPage((prev) => prev - 1)
+        setPage((prevPage) => prevPage - 1)
       }
 
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ['admin-products'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['admin-product', id],
-        }),
-      ])
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-product', id] })
 
       setProductToDelete(null)
       toast.success('Product deleted successfully')
@@ -235,9 +225,10 @@ const [sortOrder, setSortOrder] = useState('latest')
         </div>
         <select
           value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-            
-      
+          onChange={(e) => {
+            setSelectedCategory(e.target.value)
+            setPage(1)
+          }}
           aria-label="Filter by category"
           className="h-11 w-full rounded-lg border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100 sm:w-56"
         >
@@ -248,18 +239,18 @@ const [sortOrder, setSortOrder] = useState('latest')
             </option>
           ))}
         </select>
-       <select
-  value={sortOrder}
-  onChange={(e) => {
-    setSortOrder(e.target.value)
-    setPage(1)
-  }}
-  aria-label="Sort products by date"
-  className="h-11 w-full rounded-lg border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100 sm:w-56"
->
-  <option value="latest">Latest Products</option>
-  <option value="oldest">Oldest Products</option>
-</select>
+        <select
+          value={sortOrder}
+          onChange={(e) => {
+            setSortOrder(e.target.value)
+            setPage(1)
+          }}
+          aria-label="Sort products by date"
+          className="h-11 w-full rounded-lg border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100 sm:w-56"
+        >
+          <option value="latest">Latest Products</option>
+          <option value="oldest">Oldest Products</option>
+        </select>
       </div>
 
       {isLoading && <AdminLoading message="Loading Products..." />}

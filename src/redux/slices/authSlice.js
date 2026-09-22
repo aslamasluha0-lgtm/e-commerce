@@ -1,13 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { storage } from '@/utils/storage'
+import { storage, STORAGE_KEYS } from '@/utils/storage'
 
-const TOKEN_KEY = 'devstore_token'
-const USER_KEY = 'devstore_user'
 
 const initialState = {
-  user: storage.get(USER_KEY) || null,
-  token: storage.get(TOKEN_KEY) || null,
-  isAuthenticated: !!storage.get(TOKEN_KEY),
+  user: storage.get(STORAGE_KEYS.USER),
+  token: storage.get(STORAGE_KEYS.TOKEN),
+  isAuthenticated: !!storage.get(STORAGE_KEYS.TOKEN),
   loading: false,
   error: null,
 }
@@ -17,22 +15,22 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action) => {
-      state.user = action.payload || null
+      state.user = action.payload
       state.isAuthenticated = Boolean(state.token)
       state.error = null
       if (action.payload) {
-        storage.set(USER_KEY, action.payload)
+        storage.set(STORAGE_KEYS.USER, action.payload)
       } else {
-        storage.remove(USER_KEY)
+        storage.remove(STORAGE_KEYS.USER)
       }
     },
     setToken: (state, action) => {
       state.token = action.payload
       state.isAuthenticated = Boolean(state.token)
       if (action.payload) {
-        storage.set(TOKEN_KEY, action.payload)
+        storage.set(STORAGE_KEYS.TOKEN, action.payload)
       } else {
-        storage.remove(TOKEN_KEY)
+        storage.remove(STORAGE_KEYS.TOKEN)
       }
     },
     setLoading: (state, action) => {
@@ -46,8 +44,8 @@ const authSlice = createSlice({
       state.token = null
       state.isAuthenticated = false
       state.error = null
-      storage.remove(TOKEN_KEY)
-      storage.remove(USER_KEY)
+      storage.remove(STORAGE_KEYS.TOKEN)
+      storage.remove(STORAGE_KEYS.USER)
     },
   },
 })

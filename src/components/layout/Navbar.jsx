@@ -35,11 +35,11 @@ const Navbar = () => {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const [prevPath, setPrevPath] = useState(location.pathname)
-  if (prevPath !== location.pathname) {
-    setPrevPath(location.pathname)
+  
+  useEffect(() => {
+   
     setAccountMenuOpen(false)
-  }
+  }, [location.pathname])
 
   useEffect(() => {
     if (!accountMenuOpen) return
@@ -54,7 +54,6 @@ const Navbar = () => {
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [accountMenuOpen])
 
-  
   const cartCount = useSelector((state) =>
     state.cart.items.reduce(
       (count, item) => count + item.quantity,
@@ -62,12 +61,10 @@ const Navbar = () => {
     )
   )
 
-  
   const wishlistCount = useSelector(
     (state) => state.wishlist.items.length
   )
 
-  
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
 
@@ -81,7 +78,6 @@ const Navbar = () => {
     }
   }, [searchQuery])
 
-
   const handleSearchSubmit = (e) => {
     e.preventDefault()
 
@@ -94,12 +90,10 @@ const Navbar = () => {
     }
   }
 
-
   const isActive = (link) =>
     link.end
       ? location.pathname === link.to
       : location.pathname.startsWith(link.to)
-
 
   const handleLogout = () => {
     logout()

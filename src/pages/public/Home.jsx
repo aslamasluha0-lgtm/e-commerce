@@ -15,7 +15,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import ProductGrid from '@/components/product/ProductGrid'
 import SectionHeader from '@/components/common/SectionHeader'
-import { useProducts } from '@/hooks/useProducts'
+import { useProducts } from '@/queries/productQueries'
 import { categoryService } from '@/services/categoryService'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/constants/categoryIcons'
 
@@ -38,7 +38,7 @@ const Home = () => {
 
   return (
     <div>
-      {/* Hero */}
+
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern" aria-hidden="true" />
         <div
@@ -87,7 +87,7 @@ const Home = () => {
                 </Link>
               </div>
 
-              {/* Trust stats */}
+           
               <div className="mt-10 flex items-center gap-8">
                 {[
                   { value: '500+', label: 'Products' },
@@ -103,7 +103,7 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Hero visual */}
+          
             <div className="relative hidden lg:block">
               <div className="relative mx-auto aspect-square max-w-md">
                 <div
@@ -133,7 +133,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Benefits / trust */}
+
       <section className="border-y border-surface-200 bg-white dark:border-surface-800 dark:bg-surface-900">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-8">
           {BENEFITS.map(({ Icon, title, desc }) => (
@@ -152,7 +152,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Categories */}
+     
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <SectionHeader
           subtitle="Browse by category"
@@ -185,7 +185,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Featured products */}
+      
       <section className="bg-surface-100/60 py-16 dark:bg-surface-900/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -200,7 +200,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Promotional banner */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl bg-surface-950 dark:bg-surface-900">
           <div

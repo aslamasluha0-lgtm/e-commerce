@@ -3,9 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { ShoppingCart, Heart, ArrowLeft, PackageCheck, ShieldCheck, Truck, Minus, Plus, Box, Zap } from 'lucide-react'
-import { useProduct } from '@/hooks/useProduct'
-import { useProducts } from '@/hooks/useProducts'
-import { useReviewQueries } from '@/queries/reviewQueries'
+import { useProducts, useProduct } from '@/queries/productQueries'
+import { useProductReviews } from '@/queries/reviewQueries'
 import { useAuth } from '@/hooks/useAuth'
 import ProductImageGallery from '@/components/product/ProductImageGallery'
 import ReviewList from '@/components/review/ReviewList'
@@ -43,7 +42,6 @@ const ProductDetails = () => {
   })
   const related = relatedData?.items
 
-  const { useProductReviews } = useReviewQueries()
   const { data: reviews = [], isLoading: reviewsLoading } = useProductReviews(id)
 
   if (isLoading) return <ProductDetailsSkeleton />
@@ -59,9 +57,7 @@ const ProductDetails = () => {
   }
 
   const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i++) {
-      dispatch(addToCart(product))
-    }
+    dispatch(addToCart({ ...product, quantity }))
     toast.success(`Added to cart — ${product.name} × ${quantity}`)
   }
 
@@ -103,7 +99,7 @@ const ProductDetails = () => {
         Back to Products
       </Link>
 
-      {/* Main layout */}
+      
       <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
         <ProductImageGallery images={product.images || []} />
 
@@ -125,7 +121,7 @@ const ProductDetails = () => {
             {product.description}
           </p>
 
-          {/* Availability & meta */}
+         
           <div className="mt-6 flex flex-wrap gap-2">
             {product.stock > 0 ? (
               <Badge variant="success">
@@ -137,7 +133,7 @@ const ProductDetails = () => {
             {product.sku && <Badge variant="subtle">{product.sku}</Badge>}
           </div>
 
-          {/* Quantity */}
+     
           <div className="mt-6 flex items-center gap-4">
             <span className="text-sm font-medium text-surface-700 dark:text-surface-200">
               Quantity
@@ -163,7 +159,7 @@ const ProductDetails = () => {
             </div>
           </div>
 
-          {/* CTA buttons */}
+
           <div className="mt-7 flex flex-col gap-3">
             <Button
               size="lg"
@@ -198,7 +194,7 @@ const ProductDetails = () => {
             </div>
           </div>
 
-          {/* Trust badges */}
+          
           <div className="mt-8 grid grid-cols-3 gap-3 rounded-2xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-800 dark:bg-surface-900/50">
             {[
               { Icon: Truck, label: 'Free shipping' },
@@ -216,7 +212,7 @@ const ProductDetails = () => {
         </div>
       </div>
 
-      {/* Tabs */}
+    
       <div className="mt-16">
         <div className="flex gap-1 overflow-x-auto border-b border-surface-200 dark:border-surface-800">
           {TABS.map((tab) => (
@@ -278,7 +274,7 @@ const ProductDetails = () => {
         </div>
       </div>
 
-      {/* Reviews */}
+  
       <section className="mt-12">
         <SectionHeader
           subtitle="What buyers say"
@@ -305,7 +301,7 @@ const ProductDetails = () => {
         </div>
       </section>
 
-      {/* Related products */}
+   
       {related?.length > 0 && (
         <section className="mt-16">
           <SectionHeader

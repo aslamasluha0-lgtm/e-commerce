@@ -4,13 +4,13 @@ import { addToCompare, removeFromCompare } from '@/redux/slices/compareSlice'
 
 const CompareButton = ({ product }) => {
   const dispatch = useDispatch()
-  const { items } = useSelector((state) => state.compare)
+  const { items, maxItems } = useSelector((state) => state.compare)
   const isComparing = items.some((item) => item.id === product.id)
 
   const toggleCompare = () => {
     if (isComparing) {
       dispatch(removeFromCompare(product.id))
-    } else if (items.length < 4) {
+    } else if (items.length < maxItems) {
       dispatch(addToCompare(product))
     }
   }
@@ -18,7 +18,7 @@ const CompareButton = ({ product }) => {
   return (
     <button
       onClick={toggleCompare}
-      disabled={!isComparing && items.length >= 4}
+      disabled={!isComparing && items.length >= maxItems}
       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm border transition-colors ${
         isComparing
           ? 'border-blue-600 bg-blue-50 text-blue-600'

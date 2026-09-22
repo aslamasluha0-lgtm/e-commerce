@@ -7,7 +7,7 @@ import ProductSort from '@/components/product/ProductSort'
 import ProductSearch from '@/components/product/ProductSearch'
 import Pagination from '@/components/common/Pagination'
 import ErrorMessage from '@/components/common/ErrorMessage'
-import { useProducts } from '@/hooks/useProducts'
+import { useProducts } from '@/queries/productQueries'
 import { useDebounce } from '@/hooks/useDebounce'
 import { categoryService } from '@/services/categoryService'
 import { useQuery } from '@tanstack/react-query'
@@ -114,7 +114,6 @@ const Products = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Page header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-surface-900 sm:text-3xl dark:text-surface-50">
           Products
@@ -127,7 +126,7 @@ const Products = () => {
       <ProductSearch value={searchQuery} onChange={handleSearch} className="mb-6" />
 
       <div className="flex flex-col lg:flex-row lg:gap-8">
-        {/* Desktop sidebar */}
+      
         <aside className="hidden lg:block lg:w-64 flex-shrink-0">
           <div className="sticky top-24 rounded-2xl border border-surface-200 bg-white p-5 dark:border-surface-800 dark:bg-surface-900">
             {filterContent}
@@ -135,7 +134,7 @@ const Products = () => {
         </aside>
 
         <div className="flex-1">
-          {/* Toolbar */}
+     
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
@@ -216,7 +215,7 @@ const Products = () => {
         </div>
       </div>
 
-      {/* Mobile filter drawer */}
+      
       {filterOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div

@@ -1,19 +1,15 @@
 import axiosInstance from './api/axiosInstance'
 import { API_ENDPOINTS } from './api/apiConstants'
-import { storage } from '@/utils/storage'
+import { storage, STORAGE_KEYS } from '@/utils/storage'
 
-const STORAGE_KEYS_LOCAL = {
-  TOKEN: 'devstore_token',
-  USER: 'devstore_user',
-}
-
+// This is a fake token for the demo backend. A real app would use JWT.
 const generateToken = () => {
   return btoa(`${Date.now()}-${Math.random().toString(36).slice(2)}`)
 }
 
 const storeAuth = (token, user) => {
-  storage.set(STORAGE_KEYS_LOCAL.TOKEN, token)
-  storage.set(STORAGE_KEYS_LOCAL.USER, user)
+  storage.set(STORAGE_KEYS.TOKEN, token)
+  storage.set(STORAGE_KEYS.USER, user)
 }
 
 export const authService = {
@@ -66,15 +62,15 @@ export const authService = {
   },
 
   logout: () => {
-    storage.remove(STORAGE_KEYS_LOCAL.TOKEN)
-    storage.remove(STORAGE_KEYS_LOCAL.USER)
+    storage.remove(STORAGE_KEYS.TOKEN)
+    storage.remove(STORAGE_KEYS.USER)
   },
 
   getProfile: () => {
-    return storage.get(STORAGE_KEYS_LOCAL.USER)
+    return storage.get(STORAGE_KEYS.USER)
   },
 
   getStoredToken: () => {
-    return storage.get(STORAGE_KEYS_LOCAL.TOKEN)
+    return storage.get(STORAGE_KEYS.TOKEN)
   },
 }

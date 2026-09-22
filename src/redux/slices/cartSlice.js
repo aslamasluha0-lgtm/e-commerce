@@ -5,25 +5,22 @@ const initialState = {
   items: storage.get(STORAGE_KEYS.CART) || [],
 }
 
-const normalizeCartItem = (product) => {
-  return {
-    ...product,
-    price: product.price,
-  }
-}
-
 const cartSlice = createSlice({
   name: 'cart',
   initialState,
   reducers: {
+
     addToCart: (state, action) => {
-      const normalized = normalizeCartItem(action.payload)
-      const existingItem = state.items.find((item) => item.id === normalized.id)
+      const product = action.payload
+      const quantityToAdd = Number(product.quantity) || 1
+      const existingItem = state.items.find((item) => item.id === product.id)
+
       if (existingItem) {
-        existingItem.quantity += 1
+        existingItem.quantity += quantityToAdd
       } else {
-        state.items.push({ ...normalized, quantity: 1 })
+        state.items.push({ ...product, quantity: quantityToAdd })
       }
+
       storage.set(STORAGE_KEYS.CART, state.items)
     },
     removeFromCart: (state, action) => {
@@ -35,18 +32,15 @@ const cartSlice = createSlice({
       const item = state.items.find((item) => item.id === id)
       if (item) {
         item.quantity = quantity
+        storage.set(STORAGE_KEYS.CART, state.items)
       }
-      storage.set(STORAGE_KEYS.CART, state.items)
     },
     clearCart: (state) => {
       state.items = []
       storage.set(STORAGE_KEYS.CART, state.items)
     },
-    applyCoupon: (state, action) => {
-      state.coupon = action.payload
-    },
   },
 })
 
-export const { addToCart, removeFromCart, updateQuantity, clearCart, applyCoupon } = cartSlice.actions
+export const { addToCart, removeFromCart, updateQuantity, clearCart } = cartSlice.actions
 export default cartSlice.reducer

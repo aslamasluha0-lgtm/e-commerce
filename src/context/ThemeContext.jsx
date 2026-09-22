@@ -1,9 +1,25 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ThemeContext, THEME_STORAGE_KEY, getInitialTheme } from './theme-context'
+/* eslint-disable react-refresh/only-export-components -- This file intentionally exports both the context and its provider together to keep the feature easy to read. */
+import { createContext, useEffect, useState } from 'react'
+
+export const ThemeContext = createContext(null)
+
+export const THEME_STORAGE_KEY = 'theme'
+
+// Read the saved theme, or fall back to the OS color scheme.
+const getInitialTheme = () => {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
+}
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(getInitialTheme)
 
+  // Whenever the theme changes, apply the matching CSS classes.
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
@@ -15,9 +31,9 @@ export const ThemeProvider = ({ children }) => {
     }
   }, [theme])
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }, [])
+  const toggleTheme = () => {
+    setTheme((prevTheme) => (prevTheme === 'dark' ? 'light' : 'dark'))
+  }
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
@@ -25,5 +41,3 @@ export const ThemeProvider = ({ children }) => {
     </ThemeContext.Provider>
   )
 }
-
-export default ThemeProvider

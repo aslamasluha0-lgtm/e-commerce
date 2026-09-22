@@ -5,13 +5,7 @@ import { productService } from '@/services/productService'
 import { categoryService } from '@/services/categoryService'
 import ProductForm from '@/components/admin/ProductForm'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb'
-
-const slugify = (name) =>
-  name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+import slugify from '@/utils/slugify'
 
 const getErrorMessage = (error) =>
   error?.response?.data?.message || 'Failed to create product. Please try again.'

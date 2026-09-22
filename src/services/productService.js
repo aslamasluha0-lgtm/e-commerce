@@ -2,9 +2,11 @@ import axiosInstance from './api/axiosInstance'
 import { API_ENDPOINTS } from './api/apiConstants'
 
 export const productService = {
+  // Fetch products. When `params` includes pagination (_page/_limit),
+  // json-server returns the total count in the x-total-count header.
   getAll: async (params) => {
     const { data, headers } = await axiosInstance.get(API_ENDPOINTS.PRODUCTS, { params })
-    const totalCount = headers['x-total-count'] ? Number(headers['x-total-count']) : undefined
+    const totalCount = Number(headers['x-total-count'] || data.length)
     return { items: data, totalCount }
   },
 

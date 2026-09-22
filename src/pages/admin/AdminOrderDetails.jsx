@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { ArrowLeft, Loader2, Package } from 'lucide-react'
 import { orderService } from '@/services/orderService'
 import { userService } from '@/services/userService'
-import { useProducts } from '@/hooks/useProducts'
+import { useProducts } from '@/queries/productQueries'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb'
 import StatusBadge from '@/components/admin/StatusBadge'
 import ConfirmDialog from '@/components/admin/ConfirmDialog'
@@ -26,6 +26,8 @@ import {
 
 const ORDER_STATUSES = Object.keys(ORDER_STATUS_LABELS)
 
+// Fill in the product name/image/price for every item in the order
+// using the product catalog (some older orders only store ids).
 const enrichOrderItems = (items, productMap) =>
   (items || []).map((item) => {
     const product = productMap?.get(String(item.productId ?? item.id ?? ''))
@@ -45,27 +47,29 @@ const getPaymentStatusVariant = (status) => {
   return 'default'
 }
 
-const PriceRow = ({ label, value, strong = false, negative = false, free = false }) => (
-  <div
-    className={`flex items-center justify-between ${
-      strong ? 'pt-3 text-base font-semibold' : 'text-sm'
-    }`}
-  >
-    <span className={strong ? '' : 'text-surface-500 dark:text-surface-400'}>{label}</span>
-    <span
-      className={
-        free
-          ? 'font-medium text-emerald-600 dark:text-emerald-400'
-          : negative
+const PriceRow = ({ label, value, strong = false, negative = false, free = false }) => {
+  const isGreen = free || negative
+
+  return (
+    <div
+      className={`flex items-center justify-between ${
+        strong ? 'pt-3 text-base font-semibold' : 'text-sm'
+      }`}
+    >
+      <span className={strong ? '' : 'text-surface-500 dark:text-surface-400'}>{label}</span>
+      <span
+        className={
+          isGreen
             ? 'font-medium text-emerald-600 dark:text-emerald-400'
             : 'text-surface-900 dark:text-surface-100'
-      }
-    >
-      {negative ? '-' : ''}
-      {free ? 'Free' : formatCurrency(value)}
-    </span>
-  </div>
-)
+        }
+      >
+        {negative ? '-' : ''}
+        {free ? 'Free' : formatCurrency(value)}
+      </span>
+    </div>
+  )
+}
 
 const BackLink = () => (
   <Link
@@ -77,24 +81,19 @@ const BackLink = () => (
   </Link>
 )
 
-const AdminOrderDetails = () => {
-  const { id } = useParams()
-  const navigate = useNavigate()
 
+const OrderStatusEditor = ({ order }) => {
   const queryClient = useQueryClient()
 
+  const [selectedStatus, setSelectedStatus] = useState(getOrderStatus(order))
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
+
   const updateStatusMutation = useMutation({
-    mutationFn: (status) => orderService.updateStatus(id, status),
+    mutationFn: (status) => orderService.updateStatus(order.id, status),
 
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ['admin-orders'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['admin-order', id],
-        }),
-      ])
+      queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-order', order.id] })
 
       toast.success('Order status updated successfully')
     },
@@ -103,6 +102,68 @@ const AdminOrderDetails = () => {
       toast.error('Failed to update order status')
     },
   })
+
+  const currentStatus = getOrderStatus(order)
+
+  // Cancelling needs an extra confirmation step.
+  const handleSaveStatus = () => {
+    if (selectedStatus === 'cancelled') {
+      setConfirmCancelOpen(true)
+      return
+    }
+    updateStatusMutation.mutate(selectedStatus)
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <select
+          id="order-status"
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value)}
+          className="h-11 min-w-[180px] flex-1 rounded-xl border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100"
+        >
+          {ORDER_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {ORDER_STATUS_LABELS[status]}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={handleSaveStatus}
+          disabled={
+            updateStatusMutation.isPending ||
+            selectedStatus === currentStatus
+          }
+          aria-busy={updateStatusMutation.isPending || undefined}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white shadow-soft transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Loader2 className={`h-4 w-4 animate-spin ${updateStatusMutation.isPending ? '' : 'hidden'}`} />
+          {updateStatusMutation.isPending ? 'Updating...' : 'Save Status'}
+        </button>
+      </div>
+
+      <ConfirmDialog
+        isOpen={confirmCancelOpen}
+        title="Cancel Order"
+        message="Are you sure you want to cancel this order?"
+        confirmLabel="Yes, Cancel Order"
+        loadingLabel="Cancelling..."
+        onCancel={() => setConfirmCancelOpen(false)}
+        onConfirm={() => {
+          setConfirmCancelOpen(false)
+          updateStatusMutation.mutate(selectedStatus)
+        }}
+        loading={updateStatusMutation.isPending}
+      />
+    </>
+  )
+}
+
+const AdminOrderDetails = () => {
+  const { id } = useParams()
+  const navigate = useNavigate()
 
   const {
     data: order,
@@ -119,23 +180,6 @@ const AdminOrderDetails = () => {
     enabled: Boolean(id),
   })
 
-  const [selectedStatus, setSelectedStatus] = useState('')
-  const [syncedOrderId, setSyncedOrderId] = useState(null)
-  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
-
-  if (order && String(order.id) !== syncedOrderId) {
-    setSyncedOrderId(String(order.id))
-    setSelectedStatus(getOrderStatus(order))
-  }
-
-  const handleSaveStatus = () => {
-    if (selectedStatus === 'cancelled') {
-      setConfirmCancelOpen(true)
-      return
-    }
-    updateStatusMutation.mutate(selectedStatus)
-  }
-
   const { data: userData } = useQuery({
     queryKey: ['admin-users'],
     queryFn: userService.getAll,
@@ -145,9 +189,8 @@ const AdminOrderDetails = () => {
   const products = productData?.items
 
   const users = userData?.items ?? []
-
-  const userMap = new Map((users || []).map((user) => [String(user.id), user]))
-  const productMap = new Map((products || []).map((p) => [String(p.id), p]))
+  const userMap = new Map(users.map((user) => [String(user.id), user]))
+  const productMap = new Map((products || []).map((product) => [String(product.id), product]))
 
   if (isLoading) {
     return (
@@ -263,33 +306,7 @@ const AdminOrderDetails = () => {
             >
               Update Status
             </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <select
-                id="order-status"
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-                className="h-11 min-w-[180px] flex-1 rounded-xl border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100"
-              >
-                {ORDER_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {ORDER_STATUS_LABELS[status]}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={handleSaveStatus}
-                disabled={
-                  updateStatusMutation.isPending ||
-                  selectedStatus === currentStatus
-                }
-                aria-busy={updateStatusMutation.isPending || undefined}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white shadow-soft transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Loader2 className={`h-4 w-4 animate-spin ${updateStatusMutation.isPending ? '' : 'hidden'}`} />
-                {updateStatusMutation.isPending ? 'Updating...' : 'Save Status'}
-              </button>
-            </div>
+            <OrderStatusEditor key={order.id} order={order} />
           </div>
         </div>
 
@@ -461,20 +478,6 @@ const AdminOrderDetails = () => {
           </dl>
         </div>
       </div>
-
-      <ConfirmDialog
-        isOpen={confirmCancelOpen}
-        title="Cancel Order"
-        message="Are you sure you want to cancel this order?"
-        confirmLabel="Yes, Cancel Order"
-        loadingLabel="Cancelling..."
-        onCancel={() => setConfirmCancelOpen(false)}
-        onConfirm={() => {
-          setConfirmCancelOpen(false)
-          updateStatusMutation.mutate(selectedStatus)
-        }}
-        loading={updateStatusMutation.isPending}
-      />
     </div>
   )
 }
