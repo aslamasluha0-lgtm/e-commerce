@@ -2,13 +2,13 @@ import axiosInstance from './api/axiosInstance'
 import { API_ENDPOINTS } from './api/apiConstants'
 
 export const orderService = {
-  // Fetch a plain list of orders (no pagination metadata).
+
   getAll: async (params) => {
     const { data } = await axiosInstance.get(API_ENDPOINTS.ORDERS, { params })
     return data
   },
 
-  // Fetch a paginated page of orders together with the total count.
+ 
   getPage: async (params) => {
     const response = await axiosInstance.get(API_ENDPOINTS.ORDERS, { params })
     const items = response.data

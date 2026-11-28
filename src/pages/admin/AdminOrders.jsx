@@ -43,22 +43,23 @@ const AdminOrders = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
+
   const [page, setPage] = useState(1)
-  const [sortOrder, setSortOrder] = useState('desc')
+  const [search,setSearch]=useState("")
+  const [debouncedSearch,setDebouncedsearch]=useState('')
 
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search.trim())
+ 
+  useEffect(()=>{
+    const timer = setTimeout (()=>{
+      setDebouncedsearch(search)
       setPage(1)
-    }, 300)
+    },300)
+    return ()=>clearTimeout(timer)
+  },[search])
+  
 
-    return () => clearTimeout(timer)
-  }, [search])
-
-  const hasSearch = Boolean(debouncedSearch)
+ 
 
   const prefetchOrder = (id) => {
     queryClient.prefetchQuery({
@@ -78,15 +79,13 @@ const AdminOrders = () => {
       page,
       PAGE_SIZE,
       debouncedSearch,
-      sortOrder,
     ],
     queryFn: () =>
       orderService.getPage({
         _page: page,
         _limit: PAGE_SIZE,
-        _sort: 'createdAt',
-        _order: sortOrder,
-        ...(debouncedSearch ? { q: debouncedSearch } : {}),
+        _sort: 'createdAt' ,   
+       ...(debouncedSearch?{q:debouncedSearch}:{})
       }),
   })
 
@@ -175,7 +174,7 @@ const AdminOrders = () => {
         </button>
       ),
     },
-  ]
+  ] 
 
   return (
     <div className="p-6">
@@ -187,27 +186,18 @@ const AdminOrders = () => {
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-          <select
-            value={sortOrder}
-onChange={(e) => {
-            setSortOrder(e.target.value)
-            setPage(1)
-          }}
-          className="h-10 w-full rounded-lg border border-surface-200 bg-white px-3 text-sm text-surface-700 outline-none transition-colors focus:border-surface-400 focus:ring-2 focus:ring-surface-200 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:focus:border-surface-500 dark:focus:ring-surface-800 sm:w-32"
-            aria-label="Sort orders"
-          >
-            <option value="desc">Latest</option>
-            <option value="asc">Oldest</option>
-          </select>
-
-          <div className="w-full sm:w-72">
-            <Input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search orders..."
-              aria-label="Search orders"
-            />
+               
+          <div className="w-full sm:w-72 flex gap-5">
+    <Input
+    type="search"
+    value={search }
+    placeholder="search orders"
+    onChange={(e)=>{setSearch(e.target.value)
+     
+    }}
+    >
+      
+    </Input>
           </div>
         </div>
       </div>
@@ -218,22 +208,22 @@ onChange={(e) => {
         <AdminError message="Unable to load orders." onRetry={refetch} />
       )}
 
-      {!isLoading && !isError && orders.length === 0 && (
-        hasSearch ? (
-          <AdminEmptyState
-            title="No orders match your search."
-            description="Try a different search term."
-            actionLabel="Clear Search"
-            onAction={() => setSearch('')}
-          />
-        ) : (
-          <AdminEmptyState
-            title="No orders found"
-            description="There are no orders yet."
-            icon={Package}
-          />
-        )
-      )}
+     {!isLoading && !isError && orders.length === 0 && (
+  debouncedSearch ? (
+    <AdminEmptyState
+      title="No orders match your search."
+      description="Try a different search term."
+      actionLabel="Clear Search"
+      onAction={() => setSearch('')}
+    />
+  ) : (
+    <AdminEmptyState
+      title="No orders found"
+      description="There are no orders yet."
+      icon={Package}
+    />
+  )
+)}
 
       {!isLoading && !isError && orders.length > 0 && (
         <>

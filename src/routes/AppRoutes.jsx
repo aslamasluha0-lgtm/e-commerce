@@ -19,6 +19,7 @@ import OrderDetails from '@/pages/customer/OrderDetails'
 import OrderSuccess from '@/pages/customer/OrderSuccess'
 import Addresses from '@/pages/customer/Addresses'
 
+
 import AdminRoute from './AdminRoute'
 import AdminLogin from '@/pages/admin/AdminLogin'
 import AdminLayout from '@/pages/admin/AdminLayout'
@@ -29,6 +30,7 @@ import AdminProductEdit from '@/pages/admin/AdminProductEdit'
 import AdminUsers from '@/pages/admin/AdminUsers'
 import AdminOrders from '@/pages/admin/AdminOrders'
 import AdminOrderDetails from '@/pages/admin/AdminOrderDetails'
+
 
 const AppRoutes = () => {
   return (
@@ -70,6 +72,7 @@ const AppRoutes = () => {
 
       <Route element={<AdminRoute />}>
         <Route path="/admin" element={<AdminLayout />}>
+     
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />

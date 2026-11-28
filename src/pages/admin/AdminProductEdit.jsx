@@ -90,7 +90,6 @@ const AdminProductEdit = () => {
       </div>
     )
   }
-
   return (
     <div className="p-6">
       <div className="mb-6">

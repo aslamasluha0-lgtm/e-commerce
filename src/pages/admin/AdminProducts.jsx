@@ -24,42 +24,50 @@ const AdminProducts = () => {
   const queryClient = useQueryClient()
 
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
-  const [sortOrder, setSortOrder] = useState('latest')
+  const [selectbyCategory,setSelectbycategory]=useState("")
+
+  const [search,setSearch]=useState("")
+  const [debounceSearch,setDebounceSearch]=useState("")
+
+ 
+
+
   const [productToDelete, setProductToDelete] = useState(null)
 
-  
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search.trim())
+  useEffect(()=>{
+    const timer = setTimeout(()=>{
+      setDebounceSearch(search)
       setPage(1)
-    }, 300)
-
-    return () => clearTimeout(timer)
-  }, [search])
+    },700)
+    return ()=> clearTimeout(timer)
+  },[search])
+ 
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
     queryFn: categoryService.getAll,
   })
 
+
   const params = {
     _page: page,
     _limit: PAGE_SIZE,
-    _sort: 'createdAt',
-    _order: sortOrder === 'latest' ? 'desc' : 'asc',
-    ...(debouncedSearch ? { q: debouncedSearch } : {}),
-    ...(selectedCategory ? { categoryId: Number(selectedCategory) } : {}),
+    _sort:"stock",
+    
+    ...(debounceSearch?{q:debounceSearch}:{}),
+    ...(selectbyCategory?{categoryId:Number(selectbyCategory)}:{}),
+   
+
+
+   
+ 
+
   }
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin-products', page, PAGE_SIZE, debouncedSearch, selectedCategory, sortOrder],
+    queryKey: ['admin-products', page, PAGE_SIZE, debounceSearch,selectbyCategory,search,],
     queryFn: () => productService.getAll(params),
   })
-
-  const hasActiveFilters = Boolean(debouncedSearch) || Boolean(selectedCategory)
 
   const prefetchProduct = (id) => {
     queryClient.prefetchQuery({
@@ -83,7 +91,7 @@ const AdminProducts = () => {
       setProductToDelete(null)
       toast.success('Product deleted successfully')
     },
-
+  
     onError: () => {
       toast.error('Failed to delete product. Please try again.')
     },
@@ -100,8 +108,9 @@ const AdminProducts = () => {
 
   const handleClearFilters = () => {
     setSearch('')
-    setSelectedCategory('')
+    setSelectbycategory('')
     setPage(1)
+  
   }
 
   const products = data?.items
@@ -194,6 +203,7 @@ const AdminProducts = () => {
       ),
     },
   ]
+  const hasActiveFilters = Boolean(search||selectbyCategory)
 
   return (
     <div className="p-6">
@@ -212,46 +222,36 @@ const AdminProducts = () => {
           Add Product
         </Link>
       </div>
+<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+  {/* Search */}
+  <div className="w-full sm:w-80">
+    <Input
+      type="search"
+      placeholder="Search products"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+  </div>
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="sm:w-80">
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products..."
-            aria-label="Search products"
-          />
-        </div>
-        <select
-          value={selectedCategory}
-          onChange={(e) => {
-            setSelectedCategory(e.target.value)
-            setPage(1)
-          }}
-          aria-label="Filter by category"
-          className="h-11 w-full rounded-lg border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100 sm:w-56"
-        >
-          <option value="">All Categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={sortOrder}
-          onChange={(e) => {
-            setSortOrder(e.target.value)
-            setPage(1)
-          }}
-          aria-label="Sort products by date"
-          className="h-11 w-full rounded-lg border border-surface-200 bg-white px-3.5 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100 sm:w-56"
-        >
-          <option value="latest">Latest Products</option>
-          <option value="oldest">Oldest Products</option>
-        </select>
-      </div>
+  {/* Category */}
+  <select
+    value={selectbyCategory}
+    onChange={(e) => {
+      setSelectbycategory(e.target.value)
+      setPage(1)
+    }}
+    className="h-11 rounded-xl border border-surface-200 bg-white px-3.5 text-sm"
+  >
+    <option value="">All Categories</option>
+    {categories.map((category) => (
+      <option key={category.id} value={category.id}>
+        {category.name}
+      </option>
+    ))}
+  </select>
+  
+  
+</div>
 
       {isLoading && <AdminLoading message="Loading Products..." />}
 

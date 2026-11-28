@@ -33,7 +33,7 @@ const AdminBreadcrumb = ({ items }) => (
           </li>
         )
       })}
-    </ol>
+    </ol> 
   </nav>
 )
 

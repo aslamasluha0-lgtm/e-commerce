@@ -10,9 +10,14 @@ const Login = () => {
 
   const handleSubmit = async (data) => {
     try {
-      await login(data)
+      const result = await login(data)
 
       toast.success('Sign in successful')
+
+      if (result?.user?.role === 'admin') {
+        navigate('/admin/dashboard', { replace: true })
+        return
+      }
 
       const from = location.state?.from || '/'
       navigate(from, { replace: true })

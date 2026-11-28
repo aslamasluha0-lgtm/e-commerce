@@ -27,6 +27,7 @@ const SkeletonCard = () => (
       <div className="space-y-2">
         <div className="h-4 w-32 rounded bg-surface-200 dark:bg-surface-700" />
         <div className="h-3 w-24 rounded bg-surface-200 dark:bg-surface-700" />
+
       </div>
       <div className="h-6 w-20 rounded-full bg-surface-200 dark:bg-surface-700" />
     </div>

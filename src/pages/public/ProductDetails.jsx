@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Link, data } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
-import { ShoppingCart, Heart, ArrowLeft, PackageCheck, ShieldCheck, Truck, Minus, Plus, Box, Zap } from 'lucide-react'
+import { ShoppingCart, Heart, ArrowLeft, PackageCheck, ShieldCheck, Truck, Minus, Plus, Box, Zap, User } from 'lucide-react'
 import { useProducts, useProduct } from '@/queries/productQueries'
 import { useProductReviews } from '@/queries/reviewQueries'
 import { useAuth } from '@/hooks/useAuth'
@@ -17,6 +17,8 @@ import SectionHeader from '@/components/common/SectionHeader'
 import { addToCart } from '@/redux/slices/cartSlice'
 import { addToWishlist, removeFromWishlist } from '@/redux/slices/wishlistSlice'
 import { setBuyNowItem } from '@/redux/slices/checkoutSlice'
+
+
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -55,6 +57,9 @@ const ProductDetails = () => {
       </div>
     )
   }
+
+  
+
 
   const handleAddToCart = () => {
     dispatch(addToCart({ ...product, quantity }))

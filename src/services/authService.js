@@ -28,6 +28,10 @@ export const authService = {
       throw new Error('Invalid password')
     }
 
+    if (user.blocked) {
+      throw new Error('Your account is blocked.')
+    }
+
     const token = generateToken()
     const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role, phone: user.phone }
     storeAuth(token, safeUser)

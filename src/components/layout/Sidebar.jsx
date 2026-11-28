@@ -8,7 +8,8 @@ const NAV_ITEMS = [
   { to: '/products', label: 'Products' },
   { to: '/categories', label: 'Categories' },
   { to: '/cart', label: 'Cart' },
-  { to: '/wishlist', label: 'Wishlist' },
+  { to: '/wishlist', label: 'Wishlist' }
+  
 ]
 
 const Sidebar = () => {

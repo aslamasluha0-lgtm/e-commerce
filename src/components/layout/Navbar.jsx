@@ -35,12 +35,6 @@ const Navbar = () => {
   const location = useLocation()
   const navigate = useNavigate()
 
-  
-  useEffect(() => {
-   
-    setAccountMenuOpen(false)
-  }, [location.pathname])
-
   useEffect(() => {
     if (!accountMenuOpen) return
 
@@ -252,6 +246,7 @@ const Navbar = () => {
 
                   <Link
                     to="/account/profile"
+                    onClick={() => setAccountMenuOpen(false)}
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 dark:text-surface-300 dark:hover:bg-surface-800"
                   >
                     <UserCircle2 className="h-4 w-4" />
@@ -260,6 +255,7 @@ const Navbar = () => {
 
                   <Link
                     to="/account/orders"
+                    onClick={() => setAccountMenuOpen(false)}
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 dark:text-surface-300 dark:hover:bg-surface-800"
                   >
                     <Package className="h-4 w-4" />
@@ -268,6 +264,7 @@ const Navbar = () => {
 
                   <Link
                     to="/account/wishlist"
+                    onClick={() => setAccountMenuOpen(false)}
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 dark:text-surface-300 dark:hover:bg-surface-800"
                   >
                     <Heart className="h-4 w-4" />

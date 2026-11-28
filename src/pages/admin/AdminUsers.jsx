@@ -23,6 +23,9 @@ const AdminUsers = () => {
   const [roleFilter, setRoleFilter] = useState('')
   const [page, setPage] = useState(1)
 
+  
+
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim())
@@ -56,6 +59,7 @@ const AdminUsers = () => {
         ...(statusFilter === 'blocked' ? { blocked: true } : {}),
         ...(statusFilter === 'active' ? { blocked: false } : {}),
         ...(roleFilter ? { role: roleFilter } : {}),
+        _sort: 'createdAt',
       }),
   })
 
@@ -224,12 +228,15 @@ const AdminUsers = () => {
             aria-label="Filter by role"
           >
             <option value="">All Roles</option>
+            
             {roles.map((role) => (
               <option key={role} value={role}>
                 {role.charAt(0).toUpperCase() + role.slice(1)}
               </option>
             ))}
           </select>
+         
+         
         </div>
       </div>
 

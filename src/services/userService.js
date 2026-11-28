@@ -12,8 +12,7 @@ export const userService = {
     return data
   },
 
-  // Fetch users. When `params` includes pagination, json-server returns
-  // the total count in the x-total-count header.
+  
   getAll: async (params) => {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS, { params })
     const items = response.data
