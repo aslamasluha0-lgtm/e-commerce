@@ -1,16 +1,124 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# 🛒 E-Commerce Website
 
-Currently, two official plugins are available:
+A modern and responsive E-Commerce web application built with React. This project provides a user-friendly shopping experience with product browsing, cart management, and data fetching.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Features
 
-## React Compiler
+- Browse and explore products.
+- View individual product details.
+- Add and remove products from the cart.
+- Manage cart quantities.
+- Responsive user interface.
+- State management using Redux.
+- Efficient data fetching and caching with TanStack Query.
+- Mock API integration using JSON Server.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Tech Stack
 
-## Expanding the ESLint configuration
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend library |
+| JavaScript | Application logic |
+| Redux Toolkit | Global state management |
+| TanStack Query | Data fetching and caching |
+| JSON Server | Mock REST API |
+| CSS | Styling |
+| HTML5 | Structure |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 📂 Project Structure
+
+```text
+e-commerce/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── pages/
+│   ├── redux/
+│   ├── services/
+│   ├── hooks/
+│   ├── App.jsx
+│   └── main.jsx
+├── db.json
+├── package.json
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/your-username/your-repository.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd e-commerce
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the JSON Server
+
+```bash
+npx json-server --watch db.json --port 3000
+```
+
+### 5. Start the development server
+
+```bash
+npm run dev
+```
+
+Open your browser and visit:
+
+```text
+http://localhost:5173
+```
+
+## 🔮 Future Improvements
+
+- Integrate Django REST Framework as the backend.
+- Implement user authentication and authorization.
+- Add secure payment gateway integration.
+- Implement order management.
+- Connect to a production database.
+
+
+
+## 📸 Screenshots
+
+### 🏠 Homepage
+![Homepage](./screenshots/homepage.png)
+
+### 🛍️ Product Listing
+![Product Listing](./screenshots/products.png)
+
+### 📦 Product Details
+![Product Details](./screenshots/product-details.png)
+
+### 🛒 Shopping Cart
+![Shopping Cart](./screenshots/cart.png)
+
+
+
+## 🎯 Project Goals
+
+The main goal of this project is to build a scalable and maintainable e-commerce frontend while improving practical skills in React, state management, API integration, and modern frontend development.
+
+## 👨‍💻 Author
+
+**Your Name**
+
+- GitHub: [Your GitHub Profile](https://github.com/aslamasluha0-lgtm)
+
+---
+
+⭐ If you find this project interesting, feel free to give it a star!
