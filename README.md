@@ -96,16 +96,16 @@ http://localhost:5173
 ## 📸 Screenshots
 
 ### 🏠 Homepage
-![Homepage](./screenshots/homepage.png)
+<img src="./screenshots/homepage.png" width="300" alt="Homepage">
 
 ### 🛍️ Product Listing
-![Product Listing](./screenshots/products.png)
+<img src="./screenshots/products.png" width="300" alt="Product Listing">
 
 ### 📦 Product Details
-![Product Details](./screenshots/product-details.png)
+<img src="./screenshots/product-details.png" width="300" alt="Product Details">
 
 ### 🛒 Shopping Cart
-![Shopping Cart](./screenshots/cart.png)
+<img src="./screenshots/cart.png" width="300" alt="Shopping Cart">
 
 
 
