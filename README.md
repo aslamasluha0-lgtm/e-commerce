@@ -115,7 +115,7 @@ The main goal of this project is to build a scalable and maintainable e-commerce
 
 ## 👨‍💻 Author
 
-**Your Name**
+**Muhammed Aslam**
 
 - GitHub: [Your GitHub Profile](https://github.com/aslamasluha0-lgtm)
 
