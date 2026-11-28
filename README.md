@@ -50,7 +50,7 @@ e-commerce/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/your-repository.git
+git clone https://github.com/aslamasluha0-lgtm/e-commerce
 ```
 
 ### 2. Navigate to the project directory
